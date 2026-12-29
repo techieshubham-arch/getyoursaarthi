@@ -1,13 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { requirePageAdmin } from "@/lib/session";
-import { AdminView } from "@/components/admin/AdminView";
+import { AdminView, type AdminHistoryDTO } from "@/components/admin/AdminView";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await requirePageAdmin();
 
-  const [users, reports] = await Promise.all([
+  const [users, reports, allAccounts] = await Promise.all([
     prisma.user.findMany({
       where: { role: "STUDENT", deletedAt: null },
       orderBy: [{ verificationStatus: "asc" }, { createdAt: "desc" }],
@@ -43,7 +43,31 @@ export default async function AdminPage() {
         },
       },
     }),
+    prisma.user.findMany({
+      where: { role: "STUDENT" },
+      orderBy: [{ deletedAt: "desc" }, { createdAt: "desc" }],
+      select: {
+        id: true,
+        name: true,
+        rollNumber: true,
+        hostel: true,
+        verificationStatus: true,
+        createdAt: true,
+        deletedAt: true,
+      },
+    }),
   ]);
+
+  const initialHistory: AdminHistoryDTO[] = allAccounts.map((u) => ({
+    id: u.id,
+    name: u.deletedAt ? "Deleted User" : u.name,
+    rollNumber: u.deletedAt ? null : u.rollNumber,
+    hostel: u.deletedAt ? null : u.hostel,
+    accountStatus: u.deletedAt ? "DELETED" : "ACTIVE",
+    verificationStatus: u.verificationStatus,
+    joinedAt: u.createdAt.toISOString(),
+    deletedAt: u.deletedAt?.toISOString() ?? null,
+  }));
 
   return (
     <AdminView
@@ -64,6 +88,7 @@ export default async function AdminPage() {
           deletedAt: r.againstUser.deletedAt?.toISOString() ?? null,
         },
       }))}
+      initialHistory={initialHistory}
     />
   );
 }

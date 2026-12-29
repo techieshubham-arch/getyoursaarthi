@@ -6,9 +6,11 @@ import {
   Check,
   Clock,
   Flag,
+  History,
   RefreshCw,
   Search,
   ShieldCheck,
+  Trash2,
   Users,
   X,
 } from "lucide-react";
@@ -16,20 +18,49 @@ import { HOSTELS_BY_GENDER } from "@/lib/constants";
 import { readDemoUser, saveDemoUser } from "@/lib/mock-store";
 import type { AdminReportDTO, AdminUserDTO } from "@/components/AdminClient";
 
+export interface AdminHistoryDTO {
+  id: string;
+  name: string;
+  rollNumber: string | null;
+  hostel: string | null;
+  accountStatus: "ACTIVE" | "DELETED";
+  verificationStatus: "PENDING" | "APPROVED" | "REJECTED";
+  joinedAt: string;
+  deletedAt: string | null;
+}
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return "—";
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Asia/Kolkata",
+    }).format(new Date(iso));
+  } catch {
+    return new Date(iso).toLocaleString();
+  }
+}
+
 interface AdminViewProps {
   mode: "live" | "preview";
   initialUsers: AdminUserDTO[];
   initialReports: AdminReportDTO[];
+  initialHistory?: AdminHistoryDTO[];
 }
 
 export function AdminView({
   mode,
   initialUsers,
   initialReports,
+  initialHistory = [],
 }: AdminViewProps) {
-  const [tab, setTab] = useState<"USERS" | "REPORTS">("USERS");
+  const [tab, setTab] = useState<"USERS" | "REPORTS" | "HISTORY">("USERS");
   const [users, setUsers] = useState<AdminUserDTO[]>(initialUsers);
   const [reports, setReports] = useState<AdminReportDTO[]>(initialReports);
+  const [history, setHistory] = useState<AdminHistoryDTO[]>(initialHistory);
+  const [historyFilter, setHistoryFilter] = useState<"ALL" | "ACTIVE" | "DELETED">("ALL");
+  const [historyQuery, setHistoryQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "PENDING" | "APPROVED" | "REJECTED" | "ALL"
   >("PENDING");
@@ -89,9 +120,10 @@ export function AdminView({
         syncPreviewRegistration();
         return;
       }
-      const [uRes, rRes] = await Promise.all([
+      const [uRes, rRes, hRes] = await Promise.all([
         fetch("/api/admin/users?status=ALL", { cache: "no-store" }),
         fetch("/api/admin/reports", { cache: "no-store" }),
+        fetch("/api/admin/history", { cache: "no-store" }),
       ]);
       if (uRes.ok) {
         const uData = await uRes.json();
@@ -100,6 +132,10 @@ export function AdminView({
       if (rRes.ok) {
         const rData = await rRes.json();
         setReports(rData.reports);
+      }
+      if (hRes.ok) {
+        const hData = await hRes.json();
+        setHistory(hData.history);
       }
     } catch {
       setError("Could not refresh admin queue.");
@@ -324,7 +360,7 @@ export function AdminView({
       )}
 
       {/* Stats Strip */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="saarthi-card p-4">
           <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-[var(--text-muted)]">
             <Clock className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
@@ -350,6 +386,15 @@ export function AdminView({
           </p>
           <p className="mt-1 font-display text-2xl font-extrabold tabular-nums">
             {openReportsCount}
+          </p>
+        </div>
+        <div className="saarthi-card p-4">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-[var(--text-muted)]">
+            <Trash2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            Deleted
+          </p>
+          <p className="mt-1 font-display text-2xl font-extrabold tabular-nums">
+            {history.filter((h) => h.accountStatus === "DELETED").length}
           </p>
         </div>
       </div>
@@ -379,6 +424,18 @@ export function AdminView({
         >
           <Flag className="h-4 w-4" />
           Reports ({openReportsCount})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("HISTORY")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold transition ${
+            tab === "HISTORY"
+              ? "bg-[var(--accent-amber)] text-white dark:text-[#121226]"
+              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          <History className="h-4 w-4" />
+          History ({history.length})
         </button>
       </div>
 
@@ -533,7 +590,7 @@ export function AdminView({
             </div>
           )}
         </div>
-      ) : (
+      ) : tab === "REPORTS" ? (
         <div className="space-y-3">
           {reports.length === 0 ? (
             <div className="saarthi-card p-8 text-center text-sm text-[var(--text-muted)]">
@@ -605,6 +662,141 @@ export function AdminView({
               </article>
             ))
           )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {(["ALL", "ACTIVE", "DELETED"] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setHistoryFilter(st)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                    historyFilter === st
+                      ? "bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]"
+                      : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]"
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex w-full items-center gap-2.5 rounded-[0.85rem] border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 transition focus-within:border-[var(--accent-amber)] focus-within:shadow-[0_0_0_3px_rgba(217,130,43,0.2)] sm:w-72">
+              <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+              <input
+                type="text"
+                value={historyQuery}
+                onChange={(e) => setHistoryQuery(e.target.value)}
+                placeholder="Search account history"
+                aria-label="Search account history"
+                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
+              />
+            </div>
+          </div>
+
+          <p className="text-xs text-[var(--text-muted)]">
+            Deleted accounts keep their anonymous ID with exact joined and
+            deleted timestamps (personal details are wiped for privacy).
+          </p>
+
+          {(() => {
+            const rows = history.filter((item) => {
+              if (historyFilter !== "ALL" && item.accountStatus !== historyFilter) {
+                return false;
+              }
+              if (!historyQuery.trim()) return true;
+              const q = historyQuery.trim().toLowerCase();
+              return (
+                item.name.toLowerCase().includes(q) ||
+                item.id.toLowerCase().includes(q) ||
+                (item.rollNumber ?? "").toLowerCase().includes(q) ||
+                (item.hostel ?? "").toLowerCase().includes(q)
+              );
+            });
+
+            if (rows.length === 0) {
+              return (
+                <div className="saarthi-card p-8 text-center text-sm text-[var(--text-muted)]">
+                  No account history records match this filter.
+                </div>
+              );
+            }
+
+            return (
+              <div className="space-y-3">
+                {rows.map((item) => {
+                  const isDeleted = item.accountStatus === "DELETED";
+                  return (
+                    <article key={item.id} className="saarthi-card p-5">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-display text-base font-extrabold">
+                              {item.name}
+                            </h3>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                isDeleted
+                                  ? "bg-[var(--danger-soft)] text-[var(--danger)]"
+                                  : "bg-[var(--success-soft)] text-[var(--success)]"
+                              }`}
+                            >
+                              {item.accountStatus}
+                            </span>
+                            {isDeleted ? (
+                              <span className="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
+                                ID #{item.id.slice(-6)}
+                              </span>
+                            ) : (
+                              <>
+                                {item.rollNumber && (
+                                  <span className="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-bold tabular-nums">
+                                    {item.rollNumber}
+                                  </span>
+                                )}
+                                {item.hostel && (
+                                  <span className="rounded-full bg-[var(--accent-amber-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-amber)]">
+                                    {item.hostel}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        <dl className="grid grid-cols-2 gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs">
+                          <div>
+                            <dt className="font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                              Joined
+                            </dt>
+                            <dd className="mt-0.5 font-bold tabular-nums text-[var(--text-primary)]">
+                              {formatDateTime(item.joinedAt)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                              Deleted
+                            </dt>
+                            <dd
+                              className={`mt-0.5 font-bold tabular-nums ${
+                                isDeleted
+                                  ? "text-[var(--danger)]"
+                                  : "text-[var(--text-muted)]"
+                              }`}
+                            >
+                              {isDeleted ? formatDateTime(item.deletedAt) : "Still active"}
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>
