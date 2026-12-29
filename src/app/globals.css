@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Light Mode — Warm Evening Study */
+  --bg: #fbf5ec;
+  --surface: #ffffff;
+  --surface-subtle: #f3eae0;
+  --border: #cfc0ad;
+  --border-strong: #9f8c78;
+  --border-width: 1px;
+  --border-width-strong: 1.5px;
+  --text-primary: #1b1b3a;
+  --text-muted: #575572;
+  --primary: #1f204a;
+  --primary-hover: #2c2e63;
+  --primary-fg: #fbf5ec;
+  --accent-amber: #d9822b;
+  --accent-amber-soft: #fdf0dc;
+  --accent-coral: #e86f51;
+  --accent-coral-hover: #d85b3c;
+  --accent-coral-soft: #fdece7;
+  --success: #1e7e5a;
+  --success-soft: #e6f6ef;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #c83333;
+  --danger-soft: #feeaea;
+  --shadow-card: 0 6px 24px -8px rgba(27, 27, 58, 0.08), 0 1px 3px rgba(27, 27, 58, 0.04);
+  --shadow-stage: 0 18px 48px -18px rgba(217, 130, 43, 0.24), 0 6px 20px rgba(27, 27, 58, 0.08);
+  --radius-card: 1.375rem;
+  --radius-btn: 0.95rem;
+  /* Legacy aliases for existing components */
+  --color-navy: var(--text-primary);
+  --color-coral: var(--accent-coral);
+  --color-coral-hover: var(--accent-coral-hover);
+  --color-coral-soft: var(--accent-coral-soft);
+  --color-cream: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-sky: #4ea8de;
+  --color-sky-soft: #e8f3fb;
+  --color-purple: #7e57c2;
+  --color-purple-soft: #f1ecfb;
+  --color-text: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+.dark {
+  /* Dark Mode — Cosy Dusk Hostel Room */
+  --bg: #121226;
+  --surface: #1b1c38;
+  --surface-subtle: #25274b;
+  --border: #44477a;
+  --border-strong: #676ba8;
+  --text-primary: #f7f1e7;
+  --text-muted: #b5b2cc;
+  --primary: #f0a44d;
+  --primary-hover: #f5b363;
+  --primary-fg: #121226;
+  --accent-amber: #f0a44d;
+  --accent-amber-soft: #2e2531;
+  --accent-coral: #f2846a;
+  --accent-coral-hover: #f5967f;
+  --accent-coral-soft: #33212d;
+  --success: #4ade9a;
+  --success-soft: #17332b;
+  --warning: #fbbf24;
+  --warning-soft: #332818;
+  --danger: #f87171;
+  --danger-soft: #351f24;
+  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-stage: 0 20px 55px -16px rgba(240, 164, 77, 0.22), 0 10px 28px rgba(0, 0, 0, 0.5);
+  --color-sky-soft: #1d2d44;
+  --color-purple-soft: #2a2244;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-border-token: var(--border);
+  --color-indigo-ink: var(--text-primary);
+  --color-amber-glow: var(--accent-amber);
+  --color-coral: var(--accent-coral);
+  --color-muted: var(--text-muted);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-nunito), var(--font-plus-jakarta), ui-sans-serif, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  overflow-x: clip;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
+
+.saarthi-card {
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.saarthi-stage {
+  background: radial-gradient(
+    circle at 50% 25%,
+    var(--accent-amber-soft) 0%,
+    var(--surface) 68%
+  );
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-stage);
+}
+
+.saarthi-btn-primary {
+  background: var(--accent-coral);
+  color: #ffffff;
+  border: var(--border-width) solid var(--accent-coral-hover);
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+}
+
+.dark .saarthi-btn-primary {
+  color: #121226;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.saarthi-btn-primary:hover:not(:disabled) {
+  background: var(--accent-coral-hover);
+  box-shadow: 0 8px 20px -6px rgba(232, 111, 81, 0.45);
+  transform: translateY(-1px);
+}
+
+.saarthi-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.saarthi-btn-secondary {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.saarthi-btn-secondary:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--accent-amber);
+}
+
+.saarthi-input {
+  width: 100%;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.saarthi-input:hover:not(:focus) {
+  border-color: var(--text-muted);
+}
+
+.saarthi-input:focus {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(217, 130, 43, 0.2);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

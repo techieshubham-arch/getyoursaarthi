@@ -1,0 +1,236 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum GroupStatus {
+  OPEN
+  FULL
+  DISSOLVED
+}
+
+enum RequestKind {
+  SOLO_TO_SOLO
+  SOLO_TO_GROUP
+  GROUP_TO_SOLO
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum ModerationType {
+  BLOCK
+  REPORT
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+}
+
+model User {
+  id                 String             @id @default(cuid())
+  name               String
+  email              String             @unique
+  emailVerified      Boolean            @default(false)
+  image              String?
+  phone              String?
+  gender             Gender?
+  hostel             String?
+  rollNumber         String?            @unique @map("roll_number")
+  role               Role               @default(STUDENT)
+  verified           Boolean            @default(false)
+  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
+  rejectionReason    String?            @map("rejection_reason")
+  photoUrl           String?            @map("photo_url")
+  deletedAt          DateTime?          @map("deleted_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  sessions           Session[]
+  accounts           Account[]
+  profile            Profile?
+  groupMember        GroupMember?
+  initiatedRequests  Request[]          @relation("RequestInitiator")
+  receivedRequests   Request[]          @relation("RequestTargetUser")
+  requestApprovals   RequestApproval[]
+  blocksReportsBy    BlockReport[]      @relation("ModerationBy")
+  blocksReportsAgainst BlockReport[]    @relation("ModerationAgainst")
+
+  @@index([gender, hostel, verified, deletedAt])
+  @@index([verificationStatus])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@map("verification")
+}
+
+model Profile {
+  id           String   @id @default(cuid())
+  userId       String   @unique @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  setA         Json     @map("set_a")
+  setB         Json     @map("set_b")
+  dealbreakers Json     @default("[]")
+  isComplete   Boolean  @default(false) @map("is_complete")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("profiles")
+}
+
+model Group {
+  id        String        @id @default(cuid())
+  gender    Gender
+  hostel    String
+  status    GroupStatus   @default(OPEN)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  members   GroupMember[]
+  requests  Request[]
+
+  @@index([gender, hostel, status])
+  @@map("groups")
+}
+
+model GroupMember {
+  id       String   @id @default(cuid())
+  groupId  String   @map("group_id")
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String   @unique @map("user_id")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  @@index([groupId])
+  @@map("group_members")
+}
+
+model Request {
+  id            String            @id @default(cuid())
+  kind          RequestKind
+  fromUserId    String            @map("from_user_id")
+  fromUser      User              @relation("RequestInitiator", fields: [fromUserId], references: [id], onDelete: Cascade)
+  targetUserId  String?           @map("target_user_id")
+  targetUser    User?             @relation("RequestTargetUser", fields: [targetUserId], references: [id], onDelete: Cascade)
+  targetGroupId String?           @map("target_group_id")
+  targetGroup   Group?            @relation(fields: [targetGroupId], references: [id], onDelete: Cascade)
+  status        RequestStatus     @default(PENDING)
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  resolvedAt    DateTime?         @map("resolved_at")
+
+  approvals     RequestApproval[]
+
+  @@index([fromUserId, status])
+  @@index([targetUserId, status])
+  @@index([targetGroupId, status])
+  @@map("requests")
+}
+
+model RequestApproval {
+  id        String           @id @default(cuid())
+  requestId String           @map("request_id")
+  request   Request          @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  userId    String           @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  decision  ApprovalDecision @default(PENDING)
+  decidedAt DateTime?        @map("decided_at")
+
+  @@unique([requestId, userId])
+  @@index([userId, decision])
+  @@map("request_approvals")
+}
+
+model BlockReport {
+  id            String         @id @default(cuid())
+  byUserId      String         @map("by_user_id")
+  byUser        User           @relation("ModerationBy", fields: [byUserId], references: [id], onDelete: Restrict)
+  againstUserId String         @map("against_user_id")
+  againstUser   User           @relation("ModerationAgainst", fields: [againstUserId], references: [id], onDelete: Restrict)
+  type          ModerationType
+  reason        String?
+  status        ReportStatus   @default(OPEN)
+  adminNote     String?        @map("admin_note")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  resolvedAt    DateTime?      @map("resolved_at")
+
+  @@index([byUserId, againstUserId, type])
+  @@index([againstUserId, type])
+  @@index([type, status])
+  @@map("blocks_reports")
+}
