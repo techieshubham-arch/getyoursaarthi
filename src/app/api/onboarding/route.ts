@@ -12,6 +12,22 @@ import {
 import { HOSTELS_BY_GENDER } from "@/lib/constants";
 import { notifyAdminNewRegistration } from "@/lib/notifications";
 
+const ALLOWED_PHOTO_HOSTS = new Set([
+  "res.cloudinary.com",
+  "lh3.googleusercontent.com",
+]);
+
+function isAllowedPhotoUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" && ALLOWED_PHOTO_HOSTS.has(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 const onboardingSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(80),
   phone: z
@@ -32,10 +48,14 @@ const onboardingSchema = z.object({
     .refine(isValidRollNumber, "Roll number must be exactly 9 digits"),
   photoUrl: z
     .string()
-    .url("Invalid photo URL")
+    .trim()
     .optional()
     .nullable()
-    .or(z.literal("")),
+    .or(z.literal(""))
+    .refine(
+      (val) => !val || isAllowedPhotoUrl(val),
+      "Photo must be uploaded via Cloudinary or Google."
+    ),
 });
 
 export async function POST(req: Request) {

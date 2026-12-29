@@ -21,9 +21,21 @@ export async function POST(req: Request) {
 
     const target = await prisma.user.findUnique({
       where: { id: data.againstUserId },
-      select: { id: true },
+      select: {
+        id: true,
+        role: true,
+        gender: true,
+        hostel: true,
+        deletedAt: true,
+      },
     });
-    if (!target) {
+    if (
+      !target ||
+      target.deletedAt ||
+      target.role !== "STUDENT" ||
+      (user.role !== "ADMIN" &&
+        (target.gender !== user.gender || target.hostel !== user.hostel))
+    ) {
       throw new AppError("User not found.", 404);
     }
 

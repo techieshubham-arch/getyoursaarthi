@@ -38,7 +38,6 @@ export async function GET() {
                     phone: true, // Revealed strictly because all members have mutually accepted
                     photoUrl: true,
                     image: true,
-                    rollNumber: true,
                     hostel: true,
                     profile: true,
                   },

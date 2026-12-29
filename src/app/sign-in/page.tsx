@@ -15,5 +15,5 @@ export default async function SignInPage() {
     redirect("/feed");
   }
 
-  return <SignInView googleConfigured={isGoogleAuthConfigured} />;
+  return <SignInView googleConfigured={isGoogleAuthConfigured()} />;
 }

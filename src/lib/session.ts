@@ -3,15 +3,20 @@ import { redirect } from "next/navigation";
 import { auth } from "./auth";
 import { prisma } from "./prisma";
 
-export const isDatabaseConfigured = Boolean(process.env.DATABASE_URL);
-export const isGoogleAuthConfigured = Boolean(
-  process.env.DATABASE_URL &&
-    process.env.GOOGLE_CLIENT_ID &&
-    process.env.GOOGLE_CLIENT_SECRET
-);
+export function isDatabaseConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL?.trim());
+}
+
+export function isGoogleAuthConfigured(): boolean {
+  return Boolean(
+    process.env.DATABASE_URL?.trim() &&
+      process.env.GOOGLE_CLIENT_ID?.trim() &&
+      process.env.GOOGLE_CLIENT_SECRET?.trim()
+  );
+}
 
 export async function getSession() {
-  if (!isDatabaseConfigured) return null;
+  if (!isDatabaseConfigured()) return null;
   try {
     return await auth.api.getSession({
       headers: await headers(),
@@ -22,7 +27,7 @@ export async function getSession() {
 }
 
 export async function getCurrentUser() {
-  if (!isDatabaseConfigured) return null;
+  if (!isDatabaseConfigured()) return null;
   const session = await getSession();
   if (!session?.user?.id) return null;
 

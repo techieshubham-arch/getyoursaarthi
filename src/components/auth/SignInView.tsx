@@ -17,7 +17,7 @@ export function SignInView({ googleConfigured }: SignInViewProps) {
   async function handleGoogleLogin() {
     if (!googleConfigured) {
       setError(
-        "Google sign-in is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env and restart the server."
+        "Google sign-in is not configured. Check that DATABASE_URL, GOOGLE_CLIENT_ID, and GOOGLE_CLIENT_SECRET are set on the server and redeploy/restart."
       );
       return;
     }
