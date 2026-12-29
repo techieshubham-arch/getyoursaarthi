@@ -419,15 +419,15 @@ export function AdminView({
               ))}
             </div>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+            <div className="flex w-full items-center gap-2.5 rounded-[0.85rem] border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 transition focus-within:border-[var(--accent-amber)] focus-within:shadow-[0_0_0_3px_rgba(217,130,43,0.2)] sm:w-72">
+              <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search name, roll, phone"
                 aria-label="Search students"
-                className="saarthi-input py-2 pl-9 text-sm"
+                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
               />
             </div>
           </div>
