@@ -110,10 +110,8 @@ export function PendingView({ mode, initial }: PendingViewProps) {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text-primary)]">
       <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center">
-            <span className="font-display text-base font-extrabold">
-              GetYour<span className="text-[var(--accent-coral)]">Saarthi</span>
-            </span>
+          <Link href="/" className="saarthi-brand font-display text-base font-extrabold tracking-tight">
+            GetYour<span className="text-[var(--accent-coral)]">Saarthi</span>
           </Link>
           <ThemeToggle />
         </div>
@@ -310,31 +308,6 @@ export function PendingView({ mode, initial }: PendingViewProps) {
                 )}
               </div>
             </section>
-
-            {/* Preview-only state switcher */}
-            {mode === "preview" && (
-              <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/70 p-4 text-center">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-                  Preview Controls — Test approval states
-                </p>
-                <div className="mt-2.5 flex flex-wrap justify-center gap-2">
-                  {(["PENDING", "REJECTED", "APPROVED"] as const).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => simulateStatus(s)}
-                      className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-                        status === s
-                          ? "bg-[var(--primary)] text-[var(--primary-fg)]"
-                          : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
       </main>

@@ -1,6 +1,6 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/session";
+import { requirePageApproved } from "@/lib/session";
 import { hasAnyBlockBetween } from "@/lib/moderation";
 import { computePairMatch } from "@/lib/matching";
 import { sanitizePublicSetA, type ProfileAnswers } from "@/lib/questionnaire";
@@ -17,20 +17,7 @@ export default async function ProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const viewer = await getCurrentUser();
-
-  if (!viewer) {
-    return <ProfileView mode="preview" studentId={id} />;
-  }
-
-  if (viewer.role !== "ADMIN") {
-    if (!viewer.phone || !viewer.gender || !viewer.hostel || !viewer.rollNumber) {
-      redirect("/onboarding");
-    }
-    if (!viewer.verified || viewer.verificationStatus !== "APPROVED") {
-      redirect("/pending");
-    }
-  }
+  const viewer = await requirePageApproved();
 
   if (id === viewer.id) notFound();
 

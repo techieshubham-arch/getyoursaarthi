@@ -336,15 +336,6 @@ export function SettingsView({
             <Ban className="h-5 w-5 text-[var(--text-muted)]" />
             Blocked students ({blocks.length})
           </h2>
-          {mode === "preview" && (
-            <button
-              type="button"
-              onClick={() => setShowModDemo(true)}
-              className="saarthi-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[var(--danger)]"
-            >
-              <Flag className="h-3.5 w-3.5" /> Try Block / Report modal
-            </button>
-          )}
         </div>
 
         {blocks.length === 0 ? (

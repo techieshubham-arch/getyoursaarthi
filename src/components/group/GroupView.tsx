@@ -371,31 +371,6 @@ export function GroupView({ mode, initialGroup }: GroupViewProps) {
           )}
       </div>
 
-      {/* Preview Controls to test 1/3, 2/3, 3/3 group states */}
-      {mode === "preview" && (
-        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/70 p-4 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-            Preview Controls — Test group states
-          </p>
-          <div className="mt-2.5 flex flex-wrap justify-center gap-2">
-            {([1, 2, 3] as const).map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setDemoSize(n)}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-                  previewCount === n
-                    ? "bg-[var(--primary)] text-[var(--primary-fg)]"
-                    : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-primary)]"
-                }`}
-              >
-                {n}/3 {n === 1 ? "Solo" : n === 2 ? "Pair" : "Full room"}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {modTarget && (
         <ModerationDialog
           mode={mode}

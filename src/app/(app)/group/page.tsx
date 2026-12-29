@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/session";
+import { requirePageApproved } from "@/lib/session";
 import { computePairMatch } from "@/lib/matching";
 import { QUESTION_BY_KEY, type ProfileAnswers } from "@/lib/questionnaire";
 import { GroupView, type GroupViewData } from "@/components/group/GroupView";
@@ -22,20 +21,7 @@ function parseAnswers(profile: {
 }
 
 export default async function GroupPage() {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    return <GroupView mode="preview" initialGroup={null} />;
-  }
-
-  if (user.role !== "ADMIN") {
-    if (!user.phone || !user.gender || !user.hostel || !user.rollNumber) {
-      redirect("/onboarding");
-    }
-    if (!user.verified || user.verificationStatus !== "APPROVED") {
-      redirect("/pending");
-    }
-  }
+  const user = await requirePageApproved();
 
   const membership = await prisma.groupMember.findUnique({
     where: { userId: user.id },

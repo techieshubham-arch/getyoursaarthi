@@ -685,24 +685,27 @@ export function QuestionnaireWizard({ mode, initial }: QuestionnaireWizardProps)
                   Back
                 </button>
 
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={goNext}
-                  className="saarthi-btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm disabled:opacity-60"
-                >
-                  {stepIndex === totalSteps - 1 ? (
-                    <>
-                      <Sparkles className="h-4 w-4" />
-                      {saving ? "Finding matches..." : "See my matches"}
-                    </>
-                  ) : (
-                    <>
-                      Next
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
+                {stepIndex === totalSteps - 1 ? (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={goNext}
+                    className="saarthi-btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm disabled:opacity-60"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    {saving ? "Finding matches..." : "See my matches"}
+                  </button>
+                ) : !isPhaseA || q.isMultiInterests ? (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={goNext}
+                    className="saarthi-btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm disabled:opacity-60"
+                  >
+                    Continue
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                ) : null}
               </div>
             </motion.section>
           </AnimatePresence>

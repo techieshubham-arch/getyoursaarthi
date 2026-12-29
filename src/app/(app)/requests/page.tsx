@@ -1,28 +1,12 @@
-import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/session";
+import { requirePageApproved } from "@/lib/session";
 import { RequestsView } from "@/components/requests/RequestsView";
 import type { RequestDTO } from "@/components/RequestsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function RequestsPage() {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    return (
-      <RequestsView mode="preview" currentUserId="me" initialRequests={[]} />
-    );
-  }
-
-  if (user.role !== "ADMIN") {
-    if (!user.phone || !user.gender || !user.hostel || !user.rollNumber) {
-      redirect("/onboarding");
-    }
-    if (!user.verified || user.verificationStatus !== "APPROVED") {
-      redirect("/pending");
-    }
-  }
+  const user = await requirePageApproved();
 
   const activeGroup =
     user.groupMember && user.groupMember.group.status !== "DISSOLVED"

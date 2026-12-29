@@ -1,29 +1,12 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/session";
+import { requirePageUser } from "@/lib/session";
 import { SettingsView } from "@/components/settings/SettingsView";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    return (
-      <SettingsView
-        mode="preview"
-        initialUser={{
-          name: "Aarav Sharma",
-          email: "aarav.demo@gmail.com",
-          phone: "+919876543210",
-          rollNumber: "230101042",
-          hostel: "Neelkanth",
-          verificationStatus: "APPROVED",
-        }}
-        initialBlocks={[]}
-      />
-    );
-  }
+  const user = await requirePageUser();
 
   if (!user.phone || !user.gender || !user.hostel || !user.rollNumber) {
     redirect("/onboarding");

@@ -9,10 +9,8 @@ export function LandingView() {
       {/* Floating frosted header themed for both Light & Dark mode */}
       <header className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md transition-colors duration-200">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" className="flex items-center">
-            <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
-              GetYour<span className="text-[var(--accent-coral)]">Saarthi</span>
-            </span>
+          <Link href="/" className="saarthi-brand font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
+            GetYour<span className="text-[var(--accent-coral)]">Saarthi</span>
           </Link>
 
           <div className="flex items-center gap-2.5">

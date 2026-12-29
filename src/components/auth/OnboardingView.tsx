@@ -239,9 +239,9 @@ export function OnboardingView({
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
-            <span className="font-display text-base font-extrabold">
+            <Link href="/" className="saarthi-brand font-display text-base font-extrabold tracking-tight">
               GetYour<span className="text-[var(--accent-coral)]">Saarthi</span>
-            </span>
+            </Link>
           </div>
 
           {/* Centered stepper on laptop/tablet */}
