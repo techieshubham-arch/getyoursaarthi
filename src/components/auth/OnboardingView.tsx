@@ -48,11 +48,16 @@ export function OnboardingView({
   initial,
 }: OnboardingViewProps) {
   const router = useRouter();
-  const [name, setName] = useState(initial.name);
-  const [phone, setPhone] = useState(initial.phone);
-  const [gender, setGender] = useState<"MALE" | "FEMALE">(initial.gender);
+  const initialGender: "MALE" | "FEMALE" =
+    initial.gender === "FEMALE" ? "FEMALE" : "MALE";
+  const [name, setName] = useState(initial.name || "");
+  const [phone, setPhone] = useState(sanitizeIndianPhoneDigits(initial.phone || ""));
+  const [gender, setGender] = useState<"MALE" | "FEMALE">(initialGender);
   const [hostel, setHostel] = useState(
-    initial.hostel || HOSTELS_BY_GENDER[initial.gender][0]
+    initial.hostel &&
+      (HOSTELS_BY_GENDER[initialGender] as readonly string[]).includes(initial.hostel)
+      ? initial.hostel
+      : HOSTELS_BY_GENDER[initialGender][0]
   );
   const [rollNumber, setRollNumber] = useState(initial.rollNumber);
   const [photoUrl, setPhotoUrl] = useState<string | null>(initial.photoUrl);
@@ -71,8 +76,17 @@ export function OnboardingView({
     if (draft) {
       if (draft.name) setName(draft.name);
       if (draft.phone) setPhone(sanitizeIndianPhoneDigits(draft.phone));
-      if (draft.gender) setGender(draft.gender);
-      if (draft.hostel) setHostel(draft.hostel);
+      if (draft.gender === "MALE" || draft.gender === "FEMALE") {
+        setGender(draft.gender);
+        const allowed = HOSTELS_BY_GENDER[draft.gender] as readonly string[];
+        if (draft.hostel && allowed.includes(draft.hostel)) {
+          setHostel(draft.hostel);
+        } else {
+          setHostel(allowed[0]);
+        }
+      } else if (draft.hostel) {
+        setHostel(draft.hostel);
+      }
       if (draft.rollNumber) setRollNumber(sanitizeRollDigits(draft.rollNumber));
     } else if (demo) {
       setName(demo.name || initial.name);

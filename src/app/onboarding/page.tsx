@@ -13,15 +13,18 @@ export default async function OnboardingPage() {
     redirect(user.profile?.isComplete ? "/feed" : "/questionnaire");
   }
 
+  const safeGender: "MALE" | "FEMALE" =
+    user.gender === "FEMALE" ? "FEMALE" : "MALE";
+
   return (
     <OnboardingView
       mode="live"
       cloudinaryEnabled={isCloudinaryConfigured()}
       initial={{
-        name: user.name,
-        email: user.email,
+        name: user.name ?? "",
+        email: user.email ?? "",
         phone: user.phone ?? "",
-        gender: (user.gender ?? "MALE") as "MALE" | "FEMALE",
+        gender: safeGender,
         hostel: user.hostel ?? "",
         rollNumber: user.rollNumber ?? "",
         photoUrl: user.photoUrl ?? user.image ?? null,
