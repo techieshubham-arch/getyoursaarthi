@@ -1,7 +1,18 @@
 import { prisma } from "./prisma";
 import { getBlockedUserIdsForUsers } from "./moderation";
 import { computeGroupMatch, computePairMatch } from "./matching";
-import { QUESTION_BY_KEY, type ProfileAnswers } from "./questionnaire";
+import {
+  HIDDEN_QUESTION_KEYS,
+  QUESTION_BY_KEY,
+  type ProfileAnswers,
+  type QuestionKey,
+} from "./questionnaire";
+
+function safeMissedLabel(key: QuestionKey): string {
+  return HIDDEN_QUESTION_KEYS.has(key)
+    ? "a private preference"
+    : QUESTION_BY_KEY[key].title;
+}
 
 export type FeedItem =
   | {
@@ -44,6 +55,9 @@ export interface FeedResponse {
   totalPages: number;
   items: FeedItem[];
   closeMatches: FeedItem[];
+  eligiblePoolCount?: number;
+  dealbreakerFilteredCount?: number;
+  viewerDealbreakerCount?: number;
 }
 
 function parseAnswers(profile: {
@@ -268,10 +282,16 @@ export async function getMatchFeedForUser(
 
   const strictEntries: { sortScore: number; item: FeedItem }[] = [];
   const closeEntries: { sortScore: number; item: FeedItem }[] = [];
+  let eligiblePoolCount = 0;
+  let dealbreakerFilteredCount = 0;
+  const viewerDealbreakerCount = Array.isArray(viewer.profile.dealbreakers)
+    ? viewer.profile.dealbreakers.length
+    : 0;
 
   // Score solo candidates
   for (const cand of soloCandidates) {
     if (!cand.profile) continue;
+    eligiblePoolCount += 1;
     const candAnswers = parseAnswers(cand.profile);
     const pending = pendingByUserId.get(cand.id) ?? null;
 
@@ -294,15 +314,18 @@ export async function getMatchFeedForUser(
 
       if (match.passesBothDealbreakers) {
         strictEntries.push({ sortScore: match.exactScore, item });
-      } else if (match.isCloseMatchForA) {
-        const missedKey = match.aDealbreakersFailed[0];
-        closeEntries.push({
-          sortScore: match.exactScore,
-          item: {
-            ...item,
-            missedDealbreakerLabel: QUESTION_BY_KEY[missedKey].title,
-          },
-        });
+      } else {
+        dealbreakerFilteredCount += 1;
+        if (match.isCloseMatchForA) {
+          const missedKey = match.aDealbreakersFailed[0];
+          closeEntries.push({
+            sortScore: match.exactScore,
+            item: {
+              ...item,
+              missedDealbreakerLabel: safeMissedLabel(missedKey),
+            },
+          });
+        }
       }
     } else {
       // Group viewer (2/3) evaluating solo candidate C:
@@ -324,6 +347,7 @@ export async function getMatchFeedForUser(
       if (match.passesAllDealbreakers) {
         strictEntries.push({ sortScore: match.exactScore, item });
       } else {
+        dealbreakerFilteredCount += 1;
         // Check if C misses at most 1 of the group's dealbreakers while passing C's own
         const ownMemberProfile = viewerMemberProfiles.find((m) => m.userId === viewer.id);
         if (ownMemberProfile) {
@@ -337,7 +361,7 @@ export async function getMatchFeedForUser(
               sortScore: match.exactScore,
               item: {
                 ...item,
-                missedDealbreakerLabel: QUESTION_BY_KEY[ownPair.aDealbreakersFailed[0]].title,
+                missedDealbreakerLabel: safeMissedLabel(ownPair.aDealbreakersFailed[0]),
               },
             });
           }
@@ -365,6 +389,7 @@ export async function getMatchFeedForUser(
       const trueCount = countMap.get(groupId) ?? 0;
       // Skip if incomplete (e.g. one member is blocked by viewer or deleted) or already full
       if (trueCount !== 2 || members.length !== 2) continue;
+      eligiblePoolCount += 1;
 
       const memberInputs = members.map((m) => ({
         userId: m.id,
@@ -400,14 +425,17 @@ export async function getMatchFeedForUser(
 
       if (match.passesAllDealbreakers) {
         strictEntries.push({ sortScore: match.exactScore, item });
-      } else if (match.isCloseMatchForViewer) {
-        closeEntries.push({
-          sortScore: match.exactScore,
-          item: {
-            ...item,
-            missedDealbreakerLabel: "1 dealbreaker",
-          },
-        });
+      } else {
+        dealbreakerFilteredCount += 1;
+        if (match.isCloseMatchForViewer) {
+          closeEntries.push({
+            sortScore: match.exactScore,
+            item: {
+              ...item,
+              missedDealbreakerLabel: "1 dealbreaker",
+            },
+          });
+        }
       }
     }
   }
@@ -432,5 +460,8 @@ export async function getMatchFeedForUser(
     totalPages,
     items,
     closeMatches,
+    eligiblePoolCount,
+    dealbreakerFilteredCount,
+    viewerDealbreakerCount,
   };
 }

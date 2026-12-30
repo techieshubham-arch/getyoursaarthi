@@ -92,28 +92,34 @@ export interface QuestionnaireDraft {
   answers: ProfileAnswers;
 }
 
-export function readQuestionnaireDraft(): QuestionnaireDraft | null {
+function questionnaireDraftKey(userId?: string): string {
+  return userId ? `${KEYS.questionnaireDraft}:${userId}` : KEYS.questionnaireDraft;
+}
+
+export function readQuestionnaireDraft(userId?: string): QuestionnaireDraft | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(KEYS.questionnaireDraft);
+    const raw = window.localStorage.getItem(questionnaireDraftKey(userId));
     return raw ? (JSON.parse(raw) as QuestionnaireDraft) : null;
   } catch {
     return null;
   }
 }
 
-export function saveQuestionnaireDraft(draft: QuestionnaireDraft) {
+export function saveQuestionnaireDraft(draft: QuestionnaireDraft, userId?: string) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(KEYS.questionnaireDraft, JSON.stringify(draft));
+    window.localStorage.setItem(questionnaireDraftKey(userId), JSON.stringify(draft));
   } catch {
     // ignore
   }
 }
 
-export function clearQuestionnaireDraft() {
+export function clearQuestionnaireDraft(userId?: string) {
   if (typeof window === "undefined") return;
   try {
+    window.localStorage.removeItem(questionnaireDraftKey(userId));
+    // Also clean legacy unscoped key if present
     window.localStorage.removeItem(KEYS.questionnaireDraft);
   } catch {
     // ignore

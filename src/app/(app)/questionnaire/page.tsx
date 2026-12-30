@@ -17,5 +17,5 @@ export default async function QuestionnairePage() {
       }
     : null;
 
-  return <QuestionnaireWizard mode="live" initial={initial} />;
+  return <QuestionnaireWizard mode="live" userId={user.id} initial={initial} />;
 }

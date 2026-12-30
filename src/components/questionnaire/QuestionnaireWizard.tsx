@@ -74,10 +74,15 @@ const EMPTY_ANSWERS: ProfileAnswers = {
 
 interface QuestionnaireWizardProps {
   mode: "live" | "preview";
+  userId?: string;
   initial: ProfileAnswers | null;
 }
 
-export function QuestionnaireWizard({ mode, initial }: QuestionnaireWizardProps) {
+export function QuestionnaireWizard({
+  mode,
+  userId,
+  initial,
+}: QuestionnaireWizardProps) {
   const router = useRouter();
   const [stepIndex, setStepIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -98,9 +103,9 @@ export function QuestionnaireWizard({ mode, initial }: QuestionnaireWizardProps)
     };
   }, []);
 
-  // Restore saved progress on mount
+  // Restore saved progress on mount (scoped per user so shared browsers never mix drafts)
   useEffect(() => {
-    const draft = readQuestionnaireDraft();
+    const draft = readQuestionnaireDraft(userId);
     if (draft?.answers) {
       setAnswers(draft.answers);
       const bounded = Math.max(0, Math.min(QUIZ_STEPS.length - 1, draft.stepIndex));
@@ -110,16 +115,16 @@ export function QuestionnaireWizard({ mode, initial }: QuestionnaireWizardProps)
       if (prev) setAnswers(prev);
     }
     setHydrated(true);
-  }, [initial, mode]);
+  }, [initial, mode, userId]);
 
   // Persist draft automatically after every change
   useEffect(() => {
     if (!hydrated) return;
-    saveQuestionnaireDraft({ stepIndex, answers });
+    saveQuestionnaireDraft({ stepIndex, answers }, userId);
     setSavedFlag(true);
     const t = window.setTimeout(() => setSavedFlag(false), 1400);
     return () => window.clearTimeout(t);
-  }, [hydrated, stepIndex, answers]);
+  }, [hydrated, stepIndex, answers, userId]);
 
   const current = QUIZ_STEPS[stepIndex];
   const isPhaseA = current.phase === "A";
@@ -311,7 +316,7 @@ export function QuestionnaireWizard({ mode, initial }: QuestionnaireWizardProps)
       if (mode === "preview") {
         await new Promise((r) => window.setTimeout(r, 700));
         saveMockProfile(parsed.data);
-        clearQuestionnaireDraft();
+        clearQuestionnaireDraft(userId);
         router.push("/feed");
         return;
       }
@@ -324,7 +329,7 @@ export function QuestionnaireWizard({ mode, initial }: QuestionnaireWizardProps)
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not save your answers.");
       await new Promise((r) => window.setTimeout(r, 550));
-      clearQuestionnaireDraft();
+      clearQuestionnaireDraft(userId);
       router.push("/feed");
       router.refresh();
     } catch (err) {
@@ -363,6 +368,12 @@ export function QuestionnaireWizard({ mode, initial }: QuestionnaireWizardProps)
           </div>
 
           <div className="flex items-center gap-2">
+            {!isPhaseA && answers.dealbreakers.length >= 3 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--warning)]">
+                <ShieldAlert className="h-3 w-3" />
+                {answers.dealbreakers.length} must-haves on
+              </span>
+            )}
             <AnimatePresence mode="wait">
               {pulseKey > 0 && (
                 <motion.span

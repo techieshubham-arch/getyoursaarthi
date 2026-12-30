@@ -77,6 +77,13 @@ export function FeedView({ mode, hostel, initialFeed }: FeedViewProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Keep live feed synced when Next.js refreshes props (e.g. right after submitting the questionnaire)
+  useEffect(() => {
+    if (mode === "live" && initialFeed) {
+      setFeed(initialFeed);
+    }
+  }, [mode, initialFeed]);
+
   // Build real scored preview feed using our matching engine + saved questionnaire answers
   useEffect(() => {
     if (mode !== "preview") return;
@@ -508,18 +515,46 @@ export function FeedView({ mode, hostel, initialFeed }: FeedViewProps) {
         <div className="saarthi-card p-10 text-center">
           <Info className="mx-auto h-9 w-9 text-[var(--accent-amber)]" />
           <h2 className="mt-3 font-display text-xl font-extrabold">
-            No matches here yet
+            {filter !== "ALL"
+              ? "No matches in this filter"
+              : feed && (feed.eligiblePoolCount ?? 0) === 0
+                ? `Waiting for more students in ${activeHostel}`
+                : "No exact matches with your current must-haves"}
           </h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-muted)]">
-            Try switching filters or relaxing a must-have preference in your
-            questionnaire.
+          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-muted)]">
+            {filter !== "ALL"
+              ? "Switch back to All to view every compatible student or group."
+              : feed && (feed.eligiblePoolCount ?? 0) === 0
+                ? `You're the first approved student in ${activeHostel} to finish the questionnaire. Matches will appear automatically as soon as other approved students submit their form.`
+                : feed && (feed.dealbreakerFilteredCount ?? 0) > 0
+                  ? `${feed.eligiblePoolCount} other approved ${
+                      feed.eligiblePoolCount === 1 ? "student has" : "students have"
+                    } completed the form in ${activeHostel}, but mutual must-have (dealbreaker) settings filtered them out.${
+                      (feed.viewerDealbreakerCount ?? 0) > 0
+                        ? ` You currently have ${feed.viewerDealbreakerCount} must-have ${
+                            feed.viewerDealbreakerCount === 1 ? "toggle" : "toggles"
+                          } turned on.`
+                        : ""
+                    } Relaxing a few must-have toggles in your questionnaire usually unlocks matches right away.`
+                  : "Try switching filters or relaxing a must-have preference in your questionnaire."}
           </p>
-          <Link
-            href="/questionnaire"
-            className="saarthi-btn-primary mt-5 inline-block px-5 py-2.5 text-sm"
-          >
-            Edit questionnaire
-          </Link>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            {filter !== "ALL" && (
+              <button
+                type="button"
+                onClick={() => setFilter("ALL")}
+                className="saarthi-btn-secondary px-5 py-2.5 text-sm"
+              >
+                Show all matches
+              </button>
+            )}
+            <Link
+              href="/questionnaire"
+              className="saarthi-btn-primary inline-block px-5 py-2.5 text-sm"
+            >
+              Edit questionnaire
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
