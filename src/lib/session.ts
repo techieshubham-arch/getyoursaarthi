@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./auth";
@@ -15,7 +16,8 @@ export function isGoogleAuthConfigured(): boolean {
   );
 }
 
-export async function getSession() {
+// Memoized per server request so layout.tsx + page.tsx share a single auth check
+export const getSession = cache(async () => {
   if (!isDatabaseConfigured()) return null;
   try {
     return await auth.api.getSession({
@@ -24,9 +26,10 @@ export async function getSession() {
   } catch {
     return null;
   }
-}
+});
 
-export async function getCurrentUser() {
+// Memoized per server request so layout.tsx + page.tsx hit Neon only once
+export const getCurrentUser = cache(async () => {
   if (!isDatabaseConfigured()) return null;
   const session = await getSession();
   if (!session?.user?.id) return null;
@@ -69,7 +72,7 @@ export async function getCurrentUser() {
   } catch {
     return null;
   }
-}
+});
 
 export class AuthError extends Error {
   status: number;

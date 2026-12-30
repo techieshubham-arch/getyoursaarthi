@@ -285,7 +285,7 @@ export function FeedView({ mode, hostel, initialFeed }: FeedViewProps) {
       return (
         <article
           key={`group-${item.id}`}
-          className="saarthi-card flex flex-col justify-between p-5 transition hover:-translate-y-0.5"
+          className="saarthi-card flex flex-col justify-between p-5 transition [@media(hover:hover)]:hover:-translate-y-0.5"
         >
           <div>
             <div className="flex items-start justify-between gap-3">
@@ -366,7 +366,7 @@ export function FeedView({ mode, hostel, initialFeed }: FeedViewProps) {
     return (
       <article
         key={`solo-${item.id}`}
-        className="saarthi-card flex flex-col justify-between p-5 transition hover:-translate-y-0.5"
+        className="saarthi-card flex flex-col justify-between p-5 transition [@media(hover:hover)]:hover:-translate-y-0.5"
       >
         <div>
           <div className="flex items-start justify-between gap-3">
